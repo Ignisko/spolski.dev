@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ignacy Januszek - Research Engineer | Neon Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* Fira Code remains the perfect 'coding' font */
+        body {
+            font-family: 'Fira Code', monospace;
+            transition: background-color 0.5s, color 0.5s;
+        }
+
+        /* --- COLOR VARIABLES & THEME SETUP --- */
+        .dark {
+            --color-bg-primary: #000000; /* PURE BLACK */
+            --color-bg-card: #0d0d0d;
+            --color-text-primary: #ffffff;
+            --color-accent-yellow: #fff04a; /* NEON YELLOW */
+            --color-accent-red: #ff4a85; /* NEON PINK/RED */
+            --color-accent-blue: #4afff0; /* NEON CYAN/BLUE */
+            --color-border-subtle: #222222;
+            background-color: var(--color-bg-primary);
+            color: var(--color-text-primary);
+        }
+        .light {
+            --color-bg-primary: #f0f0f0;
+            --color-bg-card: #ffffff;
+            --color-text-primary: #222222;
+            --color-accent-yellow: #cc9900;
+            --color-accent-red: #e53935;
+            --color-accent-blue: #007bff;
+            --color-border-subtle: #dddddd;
+            background-color: var(--color-bg-primary);
+            color: var(--color-text-primary);
+        }
+
+        /* Common Utility Styles */
+        .bg-card { background-color: var(--color-bg-card); }
+        .text-accent-yellow { color: var(--color-accent-yellow); }
+        .text-accent-red { color: var(--color-accent-red); }
+        .text-accent-blue { color: var(--color-accent-blue); }
+        .border-subtle { border-color: var(--color-border-subtle); }
+
+        /* Neon Glows and Shadows */
+        .dark .shadow-neon {
+            box-shadow: 0 0 8px rgba(255, 240, 74, 0.4),
+                        0 0 15px rgba(74, 255, 240, 0.2);
+        }
+        .dark .text-glow {
+            text-shadow: 0 0 5px var(--color-accent-yellow);
+        }
+        .light .shadow-neon {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+        }
+        .light .text-glow { text-shadow: none; }
+
+        /* Project Titles */
+        .fn-call {
+            position: relative;
+            padding-left: 1.5rem;
+        }
+        .fn-call::before {
+            content: "// ";
+            position: absolute;
+            left: 0;
+            top: 0;
+            color: var(--color-accent-red);
+            font-weight: 700;
+        }
+
+        /* Responsive Container & Scrollbar */
+        .main-container { max-width: 1200px; margin: auto; padding: 1rem; }
+        ::-webkit-scrollbar { width: 8px; }
+        .dark::-webkit-scrollbar-track { background: #000000; }
+        .dark::-webkit-scrollbar-thumb { background: #2d2d2d; border-radius: 4px; }
+        .light::-webkit-scrollbar-track { background: #f0f0f0; }
+        .light::-webkit-scrollbar-thumb { background: #cccccc; border-radius: 4px; }
+        
+        /* --- SLIDER TOGGLE STYLING --- */
+        #theme-toggle {
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 90px; /* Fixed width for the switch track */
+            height: 40px; 
+            padding: 4px;
+            cursor: pointer;
+        }
+
+        /* The Sliding Circular Element (Thumb) */
+        #slider-thumb {
+            position: absolute;
+            top: 4px;
+            bottom: 4px;
+            left: 4px;
+            width: 32px; /* Size of the circular thumb */
+            height: 32px;
+            border-radius: 50%; /* Circular shape */
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 5;
+        }
+        
+        /* Theme-specific Thumb Colors and Glows */
+        .dark #slider-thumb {
+            background-color: var(--color-accent-yellow);
+            box-shadow: 0 0 8px var(--color-accent-yellow);
+        }
+        .light #slider-thumb {
+            background-color: var(--color-bg-primary); /* Use a light color for better visibility */
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        /* Icon Position and Styling */
+        .toggle-option {
+            z-index: 10;
+            width: 50%; 
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: color 0.3s;
+        }
+
+        .toggle-option svg {
+            width: 20px;
+            height: 20px;
+            stroke-width: 2.5;
+        }
+
+        /* --- ACTIVE STATE LOGIC (Controls icon color based on theme) --- */
+
+        /* 1. Dark Theme Active State: Moon (Active icon is black on the yellow thumb) */
+        .dark.dark-active #dark-mode-btn { color: #000000; } 
+        .dark.dark-active #light-mode-btn { color: var(--color-text-primary); } 
+
+        /* 2. Dark Theme Light State: Sun (Active icon is black on the yellow thumb) */
+        .dark.light-active #dark-mode-btn { color: var(--color-text-primary); } 
+        .dark.light-active #light-mode-btn { color: #000000; } 
+        
+        /* 3. Light Theme Active State (Sun/Right) */
+        .light.light-active #light-mode-btn { color: var(--color-accent-blue); } 
+        .light.light-active #dark-mode-btn { color: var(--color-text-primary); }
+
+        /* 4. Light Theme Dark State (Moon/Left) */
+        .light.dark-active #dark-mode-btn { color: var(--color-accent-red); } 
+        .light.dark-active #light-mode-btn { color: var(--color-text-primary); }
+
+        /* Override inactive color for light mode for better contrast */
+        .light .toggle-option { color: var(--color-text-primary); }
+
+    </style>
+</head>
+<body class="dark dark-active" id="body-main">
+
+    <!-- Updated Theme Toggle: Circular Sliding Switch -->
+    <div class="fixed top-4 right-4 z-50">
+        <div id="theme-toggle" class="rounded-full border border-accent-blue border-opacity-40 shadow-neon bg-card">
+            
+            <!-- The Sliding Element (Thumb) -->
+            <div id="slider-thumb"></div>
+
+            <!-- Dark Mode Option (Moon) -->
+            <div id="dark-mode-btn" class="toggle-option" data-theme="dark">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+            </div>
+
+            <!-- Light Mode Option (Sun) -->
+            <div id="light-mode-btn" class="toggle-option" data-theme="light">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-container min-h-screen">
+
+        <!-- Header/Hero Section: The Prompt -->
+        <header class="pt-16 pb-12 border-b border-subtle mb-10">
+            <p class="text-sm text-accent-blue mb-2">// Executable Profile</p>
+            <h1 class="text-5xl md:text-6xl font-bold leading-tight text-glow">Ignacy Januszek</h1>
+            <h2 class="text-2xl md:text-3xl font-light mt-2 text-accent-red">
+                <span class="text-accent-red">&#62; </span>
+                Research Engineer. Robotics. Applied Math.
+            </h2>
+        </header>
+
+        <!-- About/Summary: Function Documentation -->
+        <section class="mb-12 p-6 bg-card rounded-xl shadow-neon border border-accent-blue border-opacity-30">
+            <p class="text-sm font-bold text-accent-blue mb-4">// function main()</p>
+            <p class="leading-relaxed">
+                `Researcher`: Focus on **Machine Learning** for efficiency and **Data Analysis** (<span class="text-accent-yellow">Voice Verify spam detection</span>, Data Scrapping). Studying at <span class="text-accent-blue">NTU Singapore</span> and SGH Warsaw.
+            </p>
+            <p class="leading-relaxed mt-3">
+                `Developer`: High proficiency in <span class="text-accent-yellow">Python</span> and <span class="text-accent-yellow">C++</span>. Practical experience in AUV Robotics (AGH Marines) and full-stack development. Dedicated to engineering elegant and scalable solutions.
+            </p>
+            <div class="mt-6 flex flex-wrap gap-4">
+                <a href="https://linkedin.com/in/ignacy-januszek/" target="_blank" class="text-sm hover:underline text-accent-red">&#91;LinkedIn&#93;</a>
+                <a href="mailto:ignacyjanuszek@gmail.com" class="text-sm hover:underline text-accent-red">&#91;Email&#93;</a>
+                <a href="#" class="text-sm hover:underline text-accent-red">&#91;Download CV (Placeholder)&#93;</a>
+            </div>
+        </section>
+
+        <!-- Key Skills Matrix: Variable Definitions -->
+        <section class="mb-12">
+            <h3 class="text-2xl font-bold mb-6 border-b pb-2 border-subtle text-accent-yellow">// class CoreSkills</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                
+                <!-- Pillar 1: Engineering & Development -->
+                <div class="p-6 bg-card rounded-xl shadow-neon border border-accent-blue border-opacity-30">
+                    <p class="text-xl font-bold text-accent-red mb-3">const DevStack = [</p>
+                    <ul class="list-none space-y-2 text-sm">
+                        <li><span class="text-accent-yellow">"Python"</span>, <span class="text-accent-yellow">"C++"</span></li>
+                        <li><span class="text-accent-blue">"Web Dev (Referral)"</span></li>
+                        <li><span class="text-accent-blue">"Git/CI/CD"</span></li>
+                        <li><span class="text-accent-blue">"Containerization (Docker)"</span></li>
+                    </ul>
+                    <p class="text-xl font-bold text-accent-red mt-3">];</p>
+                </div>
+
+                <!-- Pillar 2: Research & Applied Math -->
+                <div class="p-6 bg-card rounded-xl shadow-neon border border-accent-red border-opacity-30">
+                    <p class="text-xl font-bold text-accent-red mb-3">const ResearchFocus = [</p>
+                    <ul class="list-none space-y-2 text-sm">
+                        <li><span class="text-accent-yellow">"Machine Learning"</span></li>
+                        <li><span class="text-accent-blue">"Statistical Modeling"</span></li>
+                        <li><span class="text-accent-yellow">"Voice Verify Spam"</span></li>
+                        <li><span class="text-accent-blue">"Data Scraping"</span></li>
+                    </ul>
+                    <p class="text-xl font-bold text-accent-red mt-3">];</p>
+                </div>
+
+                <!-- Pillar 3: Robotics & Mechatronics -->
+                <div class="p-6 bg-card rounded-xl shadow-neon border border-accent-yellow border-opacity-30">
+                    <p class="text-xl font-bold text-accent-red mb-3">const RoboticsDomain = [</p>
+                    <ul class="list-none space-y-2 text-sm">
+                        <li><span class="text-accent-yellow">"AUV RoboSub"</span></li>
+                        <li><span class="text-accent-blue">"AGH Marines Team"</span></li>
+                        <li><span class="text-accent-yellow">"Hardware Integration"</span></li>
+                        <li><span class="text-accent-blue">"IT/Engineering Workshops"</span></li>
+                    </ul>
+                    <p class="text-xl font-bold text-accent-red mt-3">];</p>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Projects & Experience: Function Calls -->
+        <section class="mb-12">
+            <h3 class="text-2xl font-bold mb-6 border-b pb-2 border-subtle text-accent-yellow">// function runProjects()</h3>
+
+            <div class="space-y-8">
+                
+                <!-- Project 1: Voice Verify Spam Detection -->
+                <div class="p-6 bg-card rounded-xl shadow-neon border border-accent-blue border-opacity-30">
+                    <h4 class="fn-call text-xl font-bold mb-2 text-accent-yellow">detectSpam(VoiceData, ML_Model)</h4>
+                    <p class="text-sm font-mono text-accent-red mb-3">/ / Research: Data Science, Classification Algorithms, Feature Engineering</p>
+                    <p class="leading-relaxed">
+                        Academic project from NTU Singapore exchange. Developed a pipeline to classify and filter spam based on voice characteristics. Key achievement was optimizing the feature set for real-time inference on a constrained system.
+                    </p>
+                    <p class="text-xs mt-3">Keywords: <span class="text-accent-blue">#Python #MachineLearning #SignalProcessing #NTU</span></p>
+                </div>
+
+                <!-- Project 2: AUV RoboSub Vehicle Systems -->
+                <div class="p-6 bg-card rounded-xl shadow-neon border border-accent-red border-opacity-30">
+                    <h4 class="fn-call text-xl font-bold mb-2 text-accent-yellow">updateAUVSystem(AGHMarines)</h4>
+                    <p class="text-sm font-mono text-accent-red mb-3">/ / Engineering: C++, Underwater Robotics, Control Systems, Hardware/Software Integration</p>
+                    <p class="leading-relaxed">
+                        Contributed to the AGH Marines team developing Autonomous Underwater Vehicles (AUVs). Focused on the low-level control systems using C++ for reliable navigation and task execution in dynamic environments.
+                    </p>
+                    <p class="text-xs mt-3">Keywords: <span class="text-accent-blue">#C++ #Robotics #ControlSystems #Mechatronics</span></p>
+                </div>
+
+                <!-- Project 3: Data Scrapping & ML Chat Integration -->
+                <div class="p-6 bg-card rounded-xl shadow-neon border border-accent-yellow border-opacity-30">
+                    <h4 class="fn-call text-xl font-bold mb-2 text-accent-yellow">integrateData(ML_Chat_Project)</h4>
+                    <p class="text-sm font-mono text-accent-red mb-3">/ / Development: Data Acquisition, Backend Logic, Referral Project</p>
+                    <p class="leading-relaxed">
+                        Worked on data scraping solutions to feed large datasets into a Machine Learning chat project, demonstrating robust backend development and data handling skills. (Referral available from Shreyas Manjunath/Dawid Malarz).
+                    </p>
+                    <p class="text-xs mt-3">Keywords: <span class="text-accent-blue">#Python #DataScraping #Backend #Referral</span></p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Footer: End of File -->
+        <footer class="mt-12 pt-6 border-t border-subtle text-center text-sm">
+            <p class="text-accent-red">&#60; EOF &gt;</p>
+            <p class="mt-1">Copyright &copy; <span id="current-year"></span> Ignacy Januszek. Built with Neon & Code.</p>
+        </footer>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set current year in footer
+            document.getElementById('current-year').textContent = new Date().getFullYear();
+
+            const body = document.getElementById('body-main');
+            
+            // --- New Toggle Button References ---
+            const sliderThumb = document.getElementById('slider-thumb');
+            const darkModeBtn = document.getElementById('dark-mode-btn');
+            const lightModeBtn = document.getElementById('light-mode-btn');
+
+            // --- Theme Management ---
+            const localStorageKey = 'portfolio-theme';
+
+            // Function to apply the theme
+            function applyTheme(theme) {
+                const isDark = theme === 'dark';
+
+                // --- PRECISION ALIGNMENT FIX ---
+                // New, precise calculation:
+                // Track (90px) - Thumb (32px) = 58px travel space
+                // Left position (Moon): 4.5px offset from the left edge (4px padding + 0.5px margin)
+                // Right position (Sun): 45.5px offset from the left edge (This centers the thumb perfectly under the right icon's center.)
+                const darkTranslateX = 'translateX(4.5px)'; 
+                const lightTranslateX = 'translateX(45.5px)';
+
+                // 1. Apply main body class
+                body.classList.remove('light', 'dark', 'dark-active', 'light-active');
+                body.classList.add(isDark ? 'dark' : 'light');
+                body.classList.add(isDark ? 'dark-active' : 'light-active');
+
+                // 2. Move the slider thumb to the perfectly centered position
+                sliderThumb.style.transform = isDark ? darkTranslateX : lightTranslateX;
+
+                // 3. Save preference
+                localStorage.setItem(localStorageKey, theme);
+            }
+
+            // Function to initialize the theme from localStorage or default to dark
+            function initializeTheme() {
+                const storedTheme = localStorage.getItem(localStorageKey);
+                // Default to 'dark' if no preference is found
+                applyTheme(storedTheme || 'dark');
+            }
+
+            // Event listeners for the new buttons
+            darkModeBtn.addEventListener('click', () => applyTheme('dark'));
+            lightModeBtn.addEventListener('click', () => applyTheme('light'));
+
+            // Initialize theme on page load
+            initializeTheme();
+        });
+
+        // --- Console style logging for effect (Updated colors for dark mode) ---
+        console.log("%c//////////////////////////////////////////////////", "color: #ff4a85;");
+        console.log("%c// Ignacy Januszek Portfolio Initialized.        //", "color: #ffffff;");
+        console.log("%c// Status: ONLINE                                //", "color: #fff04a;");
+        console.log("%c//////////////////////////////////////////////////", "color: #4afff0;");
+        console.log("%c>>> Type 'viewSkills()' for a breakdown.", "color: #ffffff;");
+        
+        function viewSkills() {
+            const skills = {
+                'Engineering': ['Python', 'C++', 'Full-Stack Web', 'Git/CI/CD'],
+                'Research': ['Machine Learning', 'Statistical Analysis', 'Data Acquisition'],
+                'Robotics': ['AUV Control Systems', 'Hardware Integration', 'Mechatronics'],
+                'Education': ['NTU Singapore (CS/Product Design)', 'SGH Warsaw']
+            };
+            console.log("%c--- SKILLS BREAKDOWN ---", "color: #ff4a85; font-weight: bold;");
+            for (const category in skills) {
+                console.log(`%c[${category}] %c${skills[category].join(' | ')}`, "color: #fff04a; font-weight: bold;", "color: #4afff0;");
+            }
+        }
+    </script>
+</body>
+</html>
